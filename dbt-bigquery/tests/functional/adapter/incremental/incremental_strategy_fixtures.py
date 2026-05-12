@@ -742,3 +742,40 @@ microbatch_model_no_unique_id_copy_partitions_sql = """
 }}
 select * from {{ ref('input_model') }}
 """
+
+microbatch_model_external_query_sql = """
+{{ config(
+    materialized='incremental',
+    incremental_strategy='microbatch',
+    partition_by={
+      'field': 'event_time',
+      'data_type': 'timestamp',
+      'granularity': 'day'
+    },
+    event_time='event_time',
+    batch_size='day',
+    begin=modules.datetime.datetime(2020, 1, 1, 0, 0, 0),
+    external_query=true
+    )
+}}
+select id, cast(event_time as timestamp) as event_time from {{ ref('input_model') }}
+"""
+
+microbatch_model_external_query_invalid_schema_change_sql = """
+{{ config(
+    materialized='incremental',
+    incremental_strategy='microbatch',
+    partition_by={
+      'field': 'event_time',
+      'data_type': 'timestamp',
+      'granularity': 'day'
+    },
+    event_time='event_time',
+    batch_size='day',
+    begin=modules.datetime.datetime(2020, 1, 1, 0, 0, 0),
+    external_query=true,
+    on_schema_change='append_new_columns'
+    )
+}}
+select id, cast(event_time as timestamp) as event_time from {{ ref('input_model') }}
+"""
